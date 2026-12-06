@@ -17,11 +17,7 @@
 PUBLIQ combines a guest-facing seating showcase and reservation flow with a private staff console. The interface is designed for phones first, with a dark, subtle-gold visual identity.
 
 - **Seating showcase:** seven VIP booths and five couch spaces, with venue photography and mobile-friendly photo viewing.
-<<<<<<< HEAD
 - **Guest reservations:** Google sign-in and automatic confirmation for supported VIP bookings when the feature is enabled. A date selector shows booked and available nights without disclosing guest information. The server rechecks pricing and availability when booking.
-=======
-- **Guest reservations:** Google sign-in and automatic confirmation for supported VIP bookings when the feature is enabled. The server checks pricing, availability and booking conflicts.
->>>>>>> e65711f3c6ec13b384fd892578e47475ba3f518d
 - **Private management:** a sign-in-protected console for viewing and cancelling website seating bookings. The old front-desk workflow is disabled.
 - **Club details:** Antipolo City, Rizal, Philippines; the exact street address should be supplied and saved in settings. Booking submissions can be made at any time; arrival choices are within the 9 PM–4 AM club night.
 
