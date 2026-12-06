@@ -20,6 +20,7 @@ async function main() {
   const body=(seat="VIP 1")=>({seat,night,time:"21:00",guests:6,name:"Guest Tester",mobile:"09171234567",requestId:randomUUID()});
   const post=(payload:unknown,sub:string)=>fetch(`${base}/api/seating-bookings`,{method:"POST",headers:{Origin:base,"Content-Type":"application/json",Cookie:`publiq_customer_session=${seal({sub,email:`${sub}@example.test`,name:"Guest",exp:Date.now()+3600000},secret)}`},body:JSON.stringify(payload)});
   const firstBody=body();const first=await post(firstBody,"guest-one");assert.equal(first.status,201);const ref=(await first.json()).booking.reference;const original=await db.collection("publiq_seating_bookings").findOne({reference:ref});assert.ok(original);
+<<<<<<< HEAD
   const availability=async (seat:string)=>{const r=await fetch(`${base}/api/seating-availability?seat=${encodeURIComponent(seat)}`);assert.equal(r.status,200);const json=await r.json();assert.doesNotMatch(JSON.stringify(json),/guest-one|Guest Tester|09171234567|PUB-/);return json.nights.find((d:{date:string})=>d.date===night)?.status;};
   assert.equal(await availability("VIP 1"),"booked");assert.equal(await availability("VIP 2"),"available");
   assert.equal((await fetch(`${base}/api/seating-availability?seat=Couch%202`)).status,400);
@@ -40,6 +41,11 @@ async function main() {
   assert.equal(await guestPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await guestContext.close();console.log("✓ Guest mobile availability: booked nights disabled and available nights selectable");
   const context=await browser.newContext(devices["Pixel 5"]);const login=await context.request.post(`${base}/api/auth/login`,{headers:{Origin:base},data:{email,password}});assert.equal(login.status(),200);
+=======
+  const url=`${base}/api/admin/seating-bookings/${original._id}/cancel`;
+  const anonymous=await fetch(url,{method:"POST",headers:{Origin:base}});assert.equal(anonymous.status,401);assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:ref}),1);
+  browser=await chromium.launch();const context=await browser.newContext(devices["Pixel 5"]);const login=await context.request.post(`${base}/api/auth/login`,{headers:{Origin:base},data:{email,password}});assert.equal(login.status(),200);
+>>>>>>> e65711f3c6ec13b384fd892578e47475ba3f518d
   // Test retired entry points as a real ADMIN, who formerly had create access.
   const adminEmail="admin@example.test";
   await db.collection("admin_users").insertOne({name:"Admin Tester",email:adminEmail,passwordHash:await bcrypt.hash(password,10),role:"ADMIN",isActive:true,failedLoginAttempts:0,lockedUntil:null,passwordChangedAt:new Date(),createdAt:new Date(),updatedAt:new Date()});
@@ -61,9 +67,14 @@ async function main() {
   const cross=await context.request.post(url,{headers:{Origin:"https://untrusted.example"}});assert.equal(cross.status(),403);assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:ref}),1);
   const page=await context.newPage();await page.goto(`${base}/admin/reservations`);const card=page.locator(`[data-website-booking="${ref}"]`);await card.getByRole("button",{name:"Cancel booking"}).click();const dialog=page.getByRole("dialog");assert.match(await dialog.innerText(),/releases the space/);await dialog.getByRole("button",{name:"Yes, cancel booking"}).click();await dialog.waitFor({state:"hidden"});await card.waitFor({state:"hidden"});await page.getByRole("link",{name:"Cancelled history"}).click();await page.locator(`[data-website-booking="${ref}"]`).getByText("CANCELLED",{exact:true}).waitFor();
   assert.equal((await db.collection("publiq_seating_bookings").findOne({_id:original._id}))?.status,"CANCELLED");assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:ref}),0);assert.equal(await db.collection("publiq_email_outbox").countDocuments({reference:ref,kind:"cancelled",recipient:"guest-one@example.test"}),1);
+<<<<<<< HEAD
   assert.equal(await availability("VIP 1"),"available");
   const replay=await post(firstBody,"guest-one");assert.equal(replay.status,409);
   const replacement=await post(body(),"guest-two");assert.equal(replacement.status,201);const newRef=(await replacement.json()).booking.reference;assert.equal(await availability("VIP 1"),"booked");assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:newRef}),1);
+=======
+  const replay=await post(firstBody,"guest-one");assert.equal(replay.status,409);
+  const replacement=await post(body(),"guest-two");assert.equal(replacement.status,201);const newRef=(await replacement.json()).booking.reference;assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:newRef}),1);
+>>>>>>> e65711f3c6ec13b384fd892578e47475ba3f518d
   const repeat=await context.request.post(url,{headers:{Origin:base}});assert.equal(repeat.status(),200);assert.equal((await repeat.json()).alreadyCancelled,true);assert.equal(await db.collection("publiq_night_claims").countDocuments({reference:newRef}),1);assert.equal(await db.collection("publiq_email_outbox").countDocuments({reference:ref,kind:"cancelled"}),1);
   // A duplicate outbox id forces the transaction to fail: the status and seat claim must remain intact.
   const created=await post(body("VIP 2"),"guest-three");assert.equal(created.status,201);const ref2=(await created.json()).booking.reference;const rec2=await db.collection("publiq_seating_bookings").findOne({reference:ref2});assert.ok(rec2);await db.collection("publiq_email_outbox").insertOne({_id:`${ref2}:cancelled` as never,reference:ref2,kind:"fixture"});
